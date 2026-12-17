@@ -1,4 +1,5 @@
 import http.client
+import os
 import json
 import sqlite3
 import zipfile
@@ -146,6 +147,7 @@ def entorno(tmp_path, monkeypatch):
     monkeypatch.setattr(sii, '_hilo', __import__('threading').local())
     for v in ('CONFIG', 'STATE', 'CACHE'):
         monkeypatch.setenv(f'XDG_{v}_HOME', str(tmp_path / v.lower()))
+    monkeypatch.setenv('LOCALAPPDATA', str(tmp_path / 'local'))
     avisos = []
     monkeypatch.setattr(cli, 'notificar', lambda *a: avisos.append(a))
     carpeta = tmp_path / 'datos'
@@ -225,7 +227,7 @@ def test_temporizador_espera_y_avisa_si_falta_el_disco(entorno, tmp_path, monkey
     correr('--si-toca')
     assert [a[0] for a in avisos] == ['Catastro SII 2026-2 actualizado']
     avisos.clear()
-    estado = tmp_path / 'state' / 'sii-catastro' / 'estado.json'
+    estado = config.cargar(carpeta=str(carpeta)).archivo_estado
     assert json.loads(estado.read_text())['revisado'] > 0
     correr('--si-toca')                       # menos de 30 días: no hace nada
     datos = json.loads(estado.read_text())
@@ -241,3 +243,21 @@ def test_lista_corta_se_rechaza(entorno, monkeypatch):
     monkeypatch.setattr(sii, 'MINIMO_COMUNAS', 300)
     with pytest.raises(Aviso):
         sii.lista_comunas()
+
+
+def test_carpetas_separadas_y_temporal_ajena_intacta(tmp_path, monkeypatch):
+    for v in ('CONFIG', 'STATE', 'CACHE'):
+        monkeypatch.setenv(f'XDG_{v}_HOME', str(tmp_path / v.lower()))
+    monkeypatch.setenv('LOCALAPPDATA', str(tmp_path / 'local'))
+    cfg = config.cargar(carpeta=str(tmp_path / 'datos'))
+    assert len({cfg.estado, cfg.temporal, config.archivo_config().parent}) == 3
+    # una carpeta temporal elegida por el usuario puede tener otras cosas: no se tocan
+    cfg.temporal = tmp_path / 'mis_cosas'
+    cfg.temporal.mkdir()
+    (cfg.temporal / 'importante.txt').write_text('no borrar')
+    ruta = cfg.zip('2026_2', 'I_PRUEBA')
+    ruta.parent.mkdir(parents=True)
+    ruta.write_bytes(comuna('PRUEBA', 99001))
+    motor.construir(cfg, '2026_2', {})
+    assert (cfg.temporal / 'importante.txt').read_text() == 'no borrar'
+    assert not (cfg.temporal / 'armado').exists()

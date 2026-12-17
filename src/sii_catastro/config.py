@@ -9,9 +9,11 @@ from pathlib import Path
 from . import Aviso
 
 
-def _base(variable, linux):
+def _base(variable, linux, windows=None):
+    """Carpetas XDG en Linux y macOS; en Windows, subcarpetas separadas dentro de LOCALAPPDATA."""
     if os.name == 'nt':
-        return Path(os.environ.get('LOCALAPPDATA', Path.home() / 'AppData/Local')) / 'sii-catastro'
+        base = Path(os.environ.get('LOCALAPPDATA') or Path.home() / 'AppData/Local') / 'sii-catastro'
+        return base / windows if windows else base
     return Path(os.environ.get(variable) or Path.home() / linux) / 'sii-catastro'
 
 
@@ -23,7 +25,7 @@ def archivo_config():
 class Config:
     carpeta: Path          # ZIP originales y GeoPackage terminados
     montaje: Path | None   # disco externo que debe estar conectado, si corresponde
-    temporal: Path         # donde se arma el GeoPackage; conviene un SSD
+    temporal: Path         # bajo esta carpeta se arma el GeoPackage (en su subcarpeta «armado»); conviene un SSD
     estado: Path
     hilos: int = 1
     paralelas: int = 3
@@ -75,8 +77,8 @@ def cargar(carpeta=None, montaje=None, hilos=None, paralelas=None):
     return Config(
         carpeta=Path(valor('carpeta', carpeta, Path.home() / 'SII_CATASTRO')).expanduser(),
         montaje=Path(m).expanduser() if m else None,
-        temporal=Path(valor('temporal', None, _base('XDG_CACHE_HOME', '.cache'))).expanduser(),
-        estado=_base('XDG_STATE_HOME', '.local/state'),
+        temporal=Path(valor('temporal', None, _base('XDG_CACHE_HOME', '.cache', 'temporal'))).expanduser(),
+        estado=_base('XDG_STATE_HOME', '.local/state', 'estado'),
         hilos=max(1, min(int(valor('hilos', hilos, 1)), os.cpu_count() or 1)),
         paralelas=max(1, min(int(valor('paralelas', paralelas, 3)), 6)))
 

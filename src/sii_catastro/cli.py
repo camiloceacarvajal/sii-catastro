@@ -171,8 +171,11 @@ def main(argv=None):
     try:
         cfg = config.cargar(a.carpeta, a.montaje, a.hilos, a.paralelas)
         traba = candado(cfg) if a.orden in ('actualizar', 'construir') else None
-        globals()['cmd_' + a.orden](a, cfg)
-        del traba
+        try:
+            globals()['cmd_' + a.orden](a, cfg)
+        finally:
+            if traba:
+                traba.close()
     except KeyboardInterrupt:
         sys.exit(130)
     except Exception as e:

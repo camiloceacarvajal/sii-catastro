@@ -372,12 +372,14 @@ def construir(cfg, periodo, man, ausentes=()):
     if not claves:
         raise Aviso(f'No hay ZIP guardados del semestre {periodo}.')
     peso = sum(cfg.zip(periodo, k).stat().st_size for k in claves)
-    shutil.rmtree(cfg.temporal, ignore_errors=True)
-    cfg.temporal.mkdir(parents=True)
-    for donde, veces in ((cfg.temporal, 4.5), (cfg.carpeta, 4)):
+    # Solo se vacía la subcarpeta propia: la carpeta temporal configurada puede tener otras cosas
+    taller = cfg.temporal / 'armado'
+    shutil.rmtree(taller, ignore_errors=True)
+    taller.mkdir(parents=True, exist_ok=True)
+    for donde, veces in ((taller, 4.5), (cfg.carpeta, 4)):
         if shutil.disk_usage(donde).free < peso * veces:
             raise Aviso(f'Hacen falta {peso * veces / GB:.0f} GB libres en {donde}.')
-    obra = cfg.temporal / f'sii_catastro_{periodo}.gpkg'
+    obra = taller / f'sii_catastro_{periodo}.gpkg'
     inicio = time.time()
     log(f'Armando {periodo}: {len(claves)} comunas')
     bd = gpkg.crear(obra)
@@ -460,7 +462,7 @@ def construir(cfg, periodo, man, ausentes=()):
         raise Aviso(f'La copia quedó incompleta: {parcial}')
     os.replace(parcial, final)
     informe(cfg, periodo, total, hechas, errores, ausentes, tam, armado)
-    shutil.rmtree(cfg.temporal, ignore_errors=True)
+    shutil.rmtree(taller, ignore_errors=True)
     log(f"Listo en {round(time.time() - inicio)} s: {miles(total['roles'])} roles y {miles(total['predios'])} predios")
     log(final)
     return total
