@@ -1,0 +1,34 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sii-catastro"
+description = "Descarga la cartografía predial del SII (Chile) y arma un GeoPackage nacional con una fila por rol"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Camilo Cea Carvajal" }]
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2",
+  "shapely>=2.1",
+  "pyproj>=3.6",
+  "isal>=1.7; platform_machine in 'x86_64 AMD64 aarch64 arm64'",
+]
+dynamic = ["version"]
+keywords = ["catastro", "sii", "chile", "geopackage", "gis", "qgis", "predios"]
+
+[project.scripts]
+sii-catastro = "sii_catastro.cli:main"
+
+[project.urls]
+Repositorio = "https://github.com/camiloceacarvajal/sii-catastro"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.hatch.version]
+path = "src/sii_catastro/__init__.py"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

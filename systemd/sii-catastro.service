@@ -1,0 +1,11 @@
+# Copiar a ~/.config/systemd/user/ (ver README). Ajusta la carpeta en ~/.config/sii-catastro/config.toml.
+[Unit]
+Description=Revisar la cartografía predial del SII y actualizar el GeoPackage nacional
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sii-catastro actualizar --si-toca
+# Prioridad baja de CPU y disco: el equipo sigue igual de usable mientras corre
+Nice=15
+IOSchedulingClass=idle
+TimeoutStartSec=2h

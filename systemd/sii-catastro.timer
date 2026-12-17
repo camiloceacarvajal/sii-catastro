@@ -1,0 +1,10 @@
+[Unit]
+Description=Cada día mira si ya pasaron 30 días desde la última revisión del catastro SII
+
+[Timer]
+OnCalendar=*-*-* 13:00:00
+RandomizedDelaySec=20min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

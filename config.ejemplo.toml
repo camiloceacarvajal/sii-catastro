@@ -1,0 +1,17 @@
+# Copiar a ~/.config/sii-catastro/config.toml (Windows: %LOCALAPPDATA%\sii-catastro\config.toml)
+# Todo es opcional. También se puede pasar por opciones (--carpeta) o variables (SII_CATASTRO_CARPETA).
+
+# Dónde quedan los ZIP del SII (1,3 GB por semestre) y el GeoPackage nacional (4,1 GB)
+carpeta = "/media/usuario/DiscoExterno/SII_CATASTRO"
+
+# Si la carpeta está en un disco externo: no se escribe nada mientras ese disco no esté conectado
+montaje = "/media/usuario/DiscoExterno"
+
+# Dónde se arma el GeoPackage antes de copiarlo (necesita unos 5 GB; mejor un SSD)
+# temporal = "/home/usuario/.cache/sii-catastro"
+
+# Comunas que se preparan a la vez. 1 deja el PC frío y silencioso; 2 o 3 terminan antes
+hilos = 1
+
+# Descargas simultáneas al SII (máximo 6)
+paralelas = 3
