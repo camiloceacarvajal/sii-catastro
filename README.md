@@ -13,13 +13,89 @@ algo nuevo y baja solo lo que cambió.
 
 ![Densidad de roles en Chile y predios de Valparaíso por destino, desde el GeoPackage nacional](docs/mapa.png)
 
-## Instalación
+## Paso a paso, sin saber programar
+
+No hace falta instalar Python ni saber usarlo: la herramienta `uv` baja todo lo necesario. Solo hay que copiar
+y pegar unos comandos en la terminal.
+
+**Antes de empezar:** unos 12 GB libres en el disco la primera vez (al final quedan ocupados unos 5,5 GB), un equipo
+con al menos 8 GB de RAM (el programa usa hasta unos 3 GB) y conexión a internet.
+
+### 1. Abre una terminal
+
+- **Windows:** aprieta la tecla Windows, escribe `PowerShell` y presiona Enter.
+- **macOS:** aprieta Cmd + Espacio, escribe `Terminal` y presiona Enter.
+- **Linux:** aprieta Ctrl + Alt + T, o busca «Terminal» en el menú.
+
+### 2. Instala uv (una sola vez)
+
+Copia la línea de tu sistema, pégala en la terminal y presiona Enter.
+
+Windows:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+macOS y Linux:
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Cuando termine, **cierra la terminal y abre una nueva**, para que reconozca el comando `uv`.
+
+### 3. Instala sii-catastro (una sola vez)
+
+```bash
+uv tool install https://github.com/camiloceacarvajal/sii-catastro/archive/refs/heads/main.zip
+```
+
+No necesita git. Si al terminar avisa que la carpeta de herramientas no está en el `PATH`, ejecuta
+`uv tool update-shell`, cierra la terminal y abre otra.
+
+### 4. Descarga el catastro y arma el GeoPackage
+
+```bash
+sii-catastro actualizar
+```
+
+La primera vez baja 1,3 GB y después arma el GeoPackage: unos 3 a 5 minutos en un notebook reciente (más en equipos
+antiguos), sumado a lo que tarde la descarga. Va mostrando el avance de ambas etapas y termina con una línea «Listo»
+y la ruta del archivo.
+
+Todo queda en la carpeta `SII_CATASTRO` de tu usuario: `C:\Users\<tu usuario>\SII_CATASTRO` en Windows,
+`/Users/<tu usuario>/SII_CATASTRO` en macOS y `/home/<tu usuario>/SII_CATASTRO` en Linux. Para guardarlo en otro
+lugar, por ejemplo un disco externo, agrega la carpeta (y úsala siempre igual):
+
+```bash
+sii-catastro actualizar --carpeta D:\SII_CATASTRO
+```
+
+### 5. Ábrelo en QGIS
+
+Arrastra el archivo `SII_CATASTRO/2026_2/sii_catastro_2026_2.gpkg` (el número es el semestre) a la ventana de QGIS
+y elige las capas: `predios` (polígonos), `roles` (puntos) y `areas_homogeneas`. El archivo `INFORME.txt` de la
+misma carpeta resume qué se armó.
+
+### Después
+
+- **Para tener los datos al día**, vuelve a ejecutar `sii-catastro actualizar` cuando quieras, por ejemplo una vez
+  al mes: baja solo las comunas que el SII cambió. Si no hay nada nuevo, termina en segundos.
+- **Para traer una versión nueva del programa:**
+  `uv tool install --reinstall https://github.com/camiloceacarvajal/sii-catastro/archive/refs/heads/main.zip`
+- **Para desinstalarlo:** `uv tool uninstall sii-catastro`, y borra la carpeta `SII_CATASTRO` si ya no la quieres.
+- **Si algo falla**, el programa explica el motivo en español (por ejemplo, cuánto espacio falta). Si el mensaje
+  no basta, abre un *issue* en este repositorio con lo que apareció en la terminal.
+
+## Instalación (si ya usas Python)
 
 ```bash
 uv tool install git+https://github.com/camiloceacarvajal/sii-catastro
 ```
 
-(o `pipx install git+https://github.com/camiloceacarvajal/sii-catastro`)
+(o `pipx install git+https://github.com/camiloceacarvajal/sii-catastro`; con uv, el ZIP de arriba evita necesitar
+git)
 
 ## Uso
 

@@ -151,8 +151,14 @@ def descargar(cambiadas, man, cfg):
             return r, t, None, None, 0, None, str(e)
 
     tocados, fallas = set(), []
+    total, hechas, bytes_ = len(cambiadas), 0, 0
+    paso = max(1, total // 10)
     with ThreadPoolExecutor(cfg.paralelas) as ex:
         for r, t, periodo, huella, n, modificado, error in ex.map(una, cambiadas):
+            hechas, bytes_ = hechas + 1, bytes_ + n
+            if hechas % paso == 0 or hechas == total:   # para que una conexión lenta no parezca colgada
+                print(f'{datetime.now():%H:%M:%S}   descargadas {hechas}/{total} comunas ({bytes_ / 1e6:.0f} MB)',
+                      flush=True)
             clave = r['clave']
             if error:
                 fallas.append((clave, error))
